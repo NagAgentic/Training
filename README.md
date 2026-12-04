@@ -159,6 +159,14 @@ Workspace agent definitions are in `.github/agents/`. Use the **Reliance Store C
 
 The agents target the VS Code Copilot harness. The coordinator should inspect the integrated diff and run the relevant validation before summarizing the result. Backend changes use `python -m pytest` from `backend/`; frontend changes use `npm run build` from `frontend/`.
 
+The **ops** agent audits project and operational documentation on every push to
+`main`. Its read-only GitHub Agentic Workflow is defined in
+`.github/workflows/main-docs-audit.md` and compiled to the adjacent `.lock.yml`
+file. For this personal repository, add a fine-grained personal access token
+with the **Copilot Requests: Read** account permission as the
+`COPILOT_GITHUB_TOKEN` Actions secret in the repository settings. Do not put
+the token in source files.
+
 ## SharePoint Embedded MCP server
 The workspace MCP configuration in `.vscode/mcp.json` includes Microsoft's preview SharePoint Embedded MCP server (`@microsoft/spe-mcp`). It starts in **read-only mode**, so mutating tools are not advertised or callable. On first use, install Node.js 22, 24, or 26 and the Azure CLI, then sign in with `az login --allow-no-subscriptions`. The server uses your local Azure CLI identity; no credentials belong in this repository. Restart or reload the MCP server from VS Code after updating its configuration.
 
