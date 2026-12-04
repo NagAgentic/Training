@@ -165,7 +165,8 @@ The **ops** agent audits project and operational documentation on every push to
 file. For this personal repository, add a fine-grained personal access token
 with the **Copilot Requests: Read** account permission as the
 `COPILOT_GITHUB_TOKEN` Actions secret in the repository settings. Do not put
-the token in source files.
+the token in source files. Audit results are available in the workflow run in
+the repository's Actions tab.
 
 ## SharePoint Embedded MCP server
 The workspace MCP configuration in `.vscode/mcp.json` includes Microsoft's preview SharePoint Embedded MCP server (`@microsoft/spe-mcp`). It starts in **read-only mode**, so mutating tools are not advertised or callable. On first use, install Node.js 22, 24, or 26 and the Azure CLI, then sign in with `az login --allow-no-subscriptions`. The server uses your local Azure CLI identity; no credentials belong in this repository. Restart or reload the MCP server from VS Code after updating its configuration.
