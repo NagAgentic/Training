@@ -100,6 +100,37 @@ def test_search_escapes_sql_wildcards(client):
     assert response.json() == []
 
 
+def test_product_assistant_answers_from_relevant_active_catalog_records(client):
+    response = client.post(
+        "/api/assistant/ask",
+        json={"question": "Which products are low stock?"},
+    )
+
+    assert response.status_code == 200
+    result = response.json()
+    assert "Wireless Headphones" in result["answer"]
+    assert "4 units in stock (low stock)" in result["answer"]
+    assert [source["id"] for source in result["sources"]] == [102, 103]
+    assert result["sources"][1]["stock_quantity"] == 0
+
+
+def test_product_assistant_returns_no_sources_for_unmatched_question(client):
+    response = client.post(
+        "/api/assistant/ask",
+        json={"question": "Tell me about garden furniture"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["sources"] == []
+    assert "couldn't find relevant information" in response.json()["answer"]
+
+
+@pytest.mark.parametrize("question", ["", "   "])
+def test_product_assistant_rejects_blank_questions(client, question):
+    response = client.post("/api/assistant/ask", json={"question": question})
+    assert response.status_code == 422
+
+
 def test_product_not_found(client):
     response = client.get("/api/products/999")
     assert response.status_code == 404

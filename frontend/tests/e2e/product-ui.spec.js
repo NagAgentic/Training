@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-test("search and save stock through the user interface using mocked API calls", async ({
+test("manage products and ask the store assistant using mocked API calls", async ({
   page,
 }) => {
   const product = {
@@ -49,6 +49,29 @@ test("search and save stock through the user interface using mocked API calls", 
     },
   );
 
+  await page.route(
+    "http://127.0.0.1:8000/api/assistant/ask",
+    async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          answer:
+            "Based on the current product catalog: Wireless Headphones (Audio) costs INR 2,499.00 and has 4 units in stock (low stock).",
+          sources: [
+            {
+              id: 102,
+              name: "Wireless Headphones",
+              category: "Audio",
+              price: 2499,
+              stock_quantity: 4,
+            },
+          ],
+        }),
+      });
+    },
+  );
+
   await page.goto("/");
   await page.getByRole("textbox", { name: "Search products" }).fill("headphones");
 
@@ -67,6 +90,28 @@ test("search and save stock through the user interface using mocked API calls", 
     "Wireless Headphones stock updated.",
   );
   await expect(row.getByRole("cell").nth(3)).toHaveText("7");
+
+  await page
+    .getByRole("textbox", { name: "Message the store assistant" })
+    .fill("Which headphones are low stock?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(
+    page.getByText(/Wireless Headphones \(Audio\) costs INR 2,499.00/),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Wireless Headphones (product #102, Audio)"),
+  ).toBeVisible();
+
+  await page
+    .getByRole("textbox", { name: "Message the store assistant" })
+    .fill("What is its price?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("What is its price?")).toBeVisible();
+  await expect(
+    page.getByRole("log", { name: "Chat messages" }).getByText(
+      /Wireless Headphones \(Audio\) costs INR 2,499.00/,
+    ),
+  ).toHaveCount(2);
 
   await page.getByRole("textbox", { name: "Search products" }).fill("no match");
   await expect(page.getByText("No products found.")).toBeVisible();

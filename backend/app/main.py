@@ -3,13 +3,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Product, StockUpdate
+from app.models import (
+    AssistantAnswer,
+    AssistantQuestion,
+    Product,
+    StockUpdate,
+)
 from app.services.product_service import (
     get_product,
     list_low_stock_products,
     list_products,
     update_product_stock,
 )
+from app.services.rag_service import answer_product_question
 
 app = FastAPI(title="Reliance Digital Store Operations API", version="1.0.0")
 
@@ -37,6 +43,13 @@ def get_low_stock_products(
     threshold: int = Query(default=5, ge=0), db: Session = Depends(get_db)
 ):
     return list_low_stock_products(db, threshold)
+
+
+@app.post("/api/assistant/ask", response_model=AssistantAnswer)
+def ask_product_assistant(
+    request: AssistantQuestion, db: Session = Depends(get_db)
+):
+    return answer_product_question(db, request.question)
 
 
 @app.get("/api/products/{product_id}", response_model=Product)

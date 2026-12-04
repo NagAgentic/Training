@@ -144,10 +144,20 @@ You can also pipe a query to `python -m app.query` through standard input.
 - Search products by name
 - View low-stock products
 - Update stock quantities for active products
+- Chat with the store knowledge assistant about product details and inventory
 
 Stock updates use `PUT /api/products/{product_id}/stock` with a JSON body such as
 `{"stock_quantity": 12}`. Quantities must be whole numbers greater than or equal
 to zero. Missing or inactive products return `404`.
+
+The assistant is available at `POST /api/assistant/ask` with
+`{"question": "Which products are low stock?"}`. It retrieves matching active
+products from the configured catalogue using local keyword matching, then
+returns a concise answer and the product records used as sources. This starter
+implementation has no external model or embedding service; answers are
+assembled only from current catalogue fields.
+The frontend presents this as a chat; conversation history stays in the current
+browser page and is cleared when it is reloaded.
 
 ## Case-study extension
 The development team wants AI-assisted changes to follow consistent repository conventions, project-specific expectations, quality practices, and safe-change boundaries. Use this repository to inspect the existing application and establish a consistent approach before asking the coding assistant to implement a new feature.

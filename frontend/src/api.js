@@ -9,6 +9,21 @@ export async function fetchProducts(searchTerm = "") {
   return response.json();
 }
 
+export async function askProductAssistant(question) {
+  const response = await fetch(`${API_BASE_URL}/api/assistant/ask`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+  });
+  if (!response.ok) {
+    if (response.status === 422) {
+      throw new Error("Enter a question of up to 500 characters");
+    }
+    throw new Error("Unable to get an answer from the product assistant");
+  }
+  return response.json();
+}
+
 export async function updateProductStock(productId, stockQuantity) {
   const response = await fetch(
     `${API_BASE_URL}/api/products/${productId}/stock`,
